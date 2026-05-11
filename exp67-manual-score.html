@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EXP67 [The Scammer]  — Manual Score Entry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --bg: #02060f;
+  --surface: #0a1628;
+  --border: rgba(125,211,252,.18);
+  --text: #e0f2fe;
+  --muted: #7dd3fc;
+  --accent: #38bdf8;
+  font-family: 'Noto Sans Thai', 'Space Mono', monospace;
+  color: var(--text);
+  background: var(--bg);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;background:var(--bg)}
+
+/* grid noise texture */
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle at 20% 30%,#0ea5e914 0,transparent 50%),radial-gradient(circle at 80% 70%,#2563eb10 0,transparent 50%);pointer-events:none;z-index:0}
+
+header{width:100%;max-width:900px;padding:1.5rem 1.5rem .5rem;display:flex;align-items:center;gap:.75rem;position:relative;z-index:2}
+header .logo{font-family:'Space Mono',monospace;font-weight:700;font-size:1.5rem;letter-spacing:-.02em;color:#f0f9ff}
+header .logo span{color:var(--accent)}
+header .sub{font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+header .hd{display:flex;flex-direction:column}
+
+/* status bar */
+#status-bar{width:100%;max-width:900px;padding:.25rem 1.5rem;position:relative;z-index:2}
+#status-msg{font-size:.78rem;font-weight:700;min-height:1.4em;color:#86efac;transition:color .3s}
+#status-msg.error{color:#fca5a5}
+#status-msg.saving{color:#fde68a}
+
+main{width:100%;max-width:900px;padding:1rem 1.5rem 4rem;display:grid;gap:1rem;position:relative;z-index:2}
+
+/* Team card */
+.team-card{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:1rem;
+  padding:1.1rem 1.2rem;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  background:var(--surface);
+  transition:border-color .2s,box-shadow .2s;
+  position:relative;
+  overflow:hidden;
+}
+.team-card::before{
+  content:"";position:absolute;inset:0 auto 0 0;
+  width:4px;background:var(--c);
+  box-shadow:0 0 20px var(--c);
+}
+.team-card:focus-within{
+  border-color:color-mix(in srgb,var(--c) 70%,white 20%);
+  box-shadow:0 0 30px color-mix(in srgb,var(--c) 20%,transparent);
+}
+
+.team-info{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.team-name{font-weight:900;font-size:1.05rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-total{font-size:.72rem;color:var(--muted);font-weight:700}
+
+.controls{display:flex;align-items:center;gap:.6rem}
+.btn-step{
+  width:42px;height:42px;border-radius:50%;border:1.5px solid var(--border);
+  background:#0f172a;color:var(--text);font-size:1.4rem;line-height:1;
+  cursor:pointer;display:grid;place-items:center;
+  transition:background .15s,border-color .15s,transform .1s;
+  font-family:'Space Mono',monospace;
+  flex-shrink:0;
+}
+.btn-step:hover{background:color-mix(in srgb,var(--c) 25%,#0f172a);border-color:var(--c);transform:scale(1.08)}
+.btn-step:active{transform:scale(.94)}
+.btn-step.minus{color:#fca5a5}
+.btn-step.plus{color:#86efac}
+
+.score-display{
+  min-width:90px;text-align:center;
+  font-family:'Space Mono',monospace;font-weight:700;
+  font-size:2rem;line-height:1;
+  color:#f0f9ff;
+  text-shadow:0 0 20px var(--c);
+}
+
+.btn-save{
+  padding:.55rem 1rem;border-radius:8px;border:1.5px solid var(--border);
+  background:#0f172a;color:var(--muted);
+  font-size:.75rem;font-weight:700;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+  white-space:nowrap;
+  font-family:'Noto Sans Thai',monospace;
+}
+.btn-save:hover{background:color-mix(in srgb,var(--c) 20%,#0f172a);border-color:color-mix(in srgb,var(--c) 60%,white 10%);color:#f0f9ff}
+.btn-save:active{transform:scale(.97)}
+.btn-save:disabled{opacity:.45;cursor:not-allowed}
+
+/* leaderboard section */
+.lb-section{margin-top:1rem}
+.lb-section h2{font-size:.78rem;font-weight:900;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:.75rem}
+.lb-row{
+  display:grid;grid-template-columns:28px 1fr auto;align-items:center;
+  gap:.75rem;padding:.65rem .9rem;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface);
+  margin-bottom:.45rem;position:relative;overflow:hidden;
+  transition:border-color .3s;
+}
+.lb-row::before{
+  content:"";position:absolute;inset:0 auto 0 0;
+  width:var(--fill,0%);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 35%,transparent),transparent);
+  transition:width .6s ease;
+}
+.lb-rank{font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;color:var(--muted);text-align:center;position:relative}
+.lb-name{font-weight:700;font-size:.92rem;position:relative}
+.lb-score{font-family:'Space Mono',monospace;font-weight:700;font-size:1.1rem;position:relative;color:#f0f9ff}
+.lb-row:first-child{border-color:rgba(250,204,21,.4);background:rgba(250,204,21,.05)}
+.lb-row:first-child .lb-rank{color:#facc15;font-size:1rem}
+
+/* big save all */
+.save-all-wrap{display:flex;justify-content:center;padding:1rem 0 0}
+.btn-save-all{
+  padding:1rem 2.5rem;border-radius:999px;border:0;
+  background:linear-gradient(135deg,#0ea5e9,#38bdf8);
+  color:#082f49;font-weight:900;font-size:1.1rem;cursor:pointer;
+  transition:transform .15s,filter .15s;
+  font-family:'Noto Sans Thai',monospace;
+  box-shadow:0 0 40px #38bdf840;
+}
+.btn-save-all:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.btn-save-all:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* toast */
+#toast{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#0ea5e9;color:#082f49;
+  padding:.65rem 1.4rem;border-radius:999px;font-weight:900;
+  font-size:.88rem;transition:transform .3s ease;
+  pointer-events:none;z-index:100;
+  font-family:'Noto Sans Thai',monospace;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:600px){
+  .team-card{grid-template-columns:1fr;gap:.65rem}
+  .controls{justify-content:space-between}
+  .score-display{font-size:2.4rem;min-width:auto;flex:1;text-align:center}
+  .btn-save{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="logo">EXP<span>67</span> [The Scammer]</div>
+    <div class="sub">Manual Score Entry</div>
+  </div>
+</header>
+
+<div id="status-bar"><div id="status-msg"></div></div>
+
+<main id="teams-container"></main>
+
+<div id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getFirestore, collection, doc, getDoc, setDoc, onSnapshot,
+  serverTimestamp, increment, runTransaction
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── Firebase config (same as original app) ──────────────────────────────────
+const firebaseConfig = {
+  apiKey:            "AIzaSyCRHnVvmKU2FdSRq_pfTsAtvMo7S0sllH0",
+  authDomain:        "superai67.firebaseapp.com",
+  projectId:         "superai67",
+  storageBucket:     "superai67.firebasestorage.app",
+  messagingSenderId: "1083155146421",
+  appId:             "1:1083155146421:web:b5ce8c159a2a38a448c0fc",
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ── Teams (same list as original) ───────────────────────────────────────────
+const TEAMS = [
+  { id:"exp-no-1",    name:"EXP No.1",   color:"#2563eb", dark:"#1e3a8a" },
+  { id:"the-scamper", name:"The Scamper", color:"#9333ea", dark:"#581c87" },
+  { id:"pangpuriye",  name:"Pangpuriye",  color:"#dc2626", dark:"#7f1d1d" },
+  { id:"optimizer",   name:"Optimizer",   color:"#facc15", dark:"#854d0e" },
+  { id:"kiddee",      name:"Kiddee",      color:"#16a34a", dark:"#14532d" },
+  { id:"mashima",     name:"Mashima",     color:"#f97316", dark:"#9a3412" },
+  { id:"ta-klang",    name:"TA กลาง",     color:"#64748b", dark:"#1e293b" },
+];
+
+// ── State ────────────────────────────────────────────────────────────────────
+const localScores  = {};   // { teamId: number }
+const liveTotal    = {};   // live totalScore from Firestore
+const sessionIds   = {};   // one session doc per team per page load
+TEAMS.forEach(t => {
+  localScores[t.id] = 0;
+  liveTotal[t.id]   = 0;
+  sessionIds[t.id]  = `manual-${t.id}-${Date.now()}`;
+});
+
+// ── UI helpers ───────────────────────────────────────────────────────────────
+function setStatus(msg, type="ok") {
+  const el = document.getElementById("status-msg");
+  el.textContent = msg;
+  el.className = type;
+}
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+// ── Render team cards ────────────────────────────────────────────────────────
+function renderTeams() {
+  const container = document.getElementById("teams-container");
+  container.innerHTML = "";
+
+  TEAMS.forEach(team => {
+    const card = document.createElement("div");
+    card.className = "team-card";
+    card.id = `card-${team.id}`;
+    card.style.setProperty("--c", team.color);
+
+    card.innerHTML = `
+      <div class="team-info">
+        <div class="team-name">${team.name}</div>
+        <div class="team-total" id="total-${team.id}">รวม: —</div>
+      </div>
+      <div class="controls">
+        <button class="btn-step minus" data-team="${team.id}" data-delta="-1000" title="-1000q">−1000</ button>
+        <button class="btn-step minus" data-team="${team.id}" data-delta="-100"  title="-100">−</button>
+        <div class="score-display" id="score-${team.id}">0</div>
+        <button class="btn-step plus"  data-team="${team.id}" data-delta="100"  title="+100">+</button>
+        <button class="btn-step plus"  data-team="${team.id}" data-delta="1000" title="+1000">+1000</button>
+      </div>
+      <button class="btn-save" data-team="${team.id}">💾 บันทึก</button>
+    `;
+    container.appendChild(card);
+  });
+
+  // Big save-all button + leaderboard placeholder
+  const saveAllWrap = document.createElement("div");
+  saveAllWrap.className = "save-all-wrap";
+  saveAllWrap.innerHTML = `<button class="btn-save-all" id="btn-save-all">💾 บันทึกทุกทีม</button>`;
+  container.appendChild(saveAllWrap);
+
+  const lbSection = document.createElement("div");
+  lbSection.className = "lb-section";
+  lbSection.innerHTML = `<h2>Live Leaderboard</h2><div id="leaderboard"></div>`;
+  container.appendChild(lbSection);
+
+  // Events
+  container.addEventListener("click", e => {
+    const btn = e.target.closest("[data-delta]");
+    if (btn) {
+      const tid = btn.dataset.team;
+      const delta = parseInt(btn.dataset.delta, 10);
+      localScores[tid] = localScores[tid] + delta;
+      updateScoreDisplay(tid);
+      return;
+    }
+    const saveBtn = e.target.closest("[data-team].btn-save");
+    if (saveBtn) {
+      saveTeam(saveBtn.dataset.team);
+      return;
+    }
+    if (e.target.id === "btn-save-all") {
+      saveAllTeams();
+    }
+  });
+}
+
+function updateScoreDisplay(tid) {
+  const el = document.getElementById(`score-${tid}`);
+  if (!el) return;
+  const val = localScores[tid];
+  el.textContent = val.toLocaleString();
+  el.style.color = val < 0 ? "#fca5a5" : "#f0f9ff";
+}
+
+// ── Save single team ─────────────────────────────────────────────────────────
+async function saveTeam(tid) {
+  const team = TEAMS.find(t => t.id === tid);
+  const score = localScores[tid];
+  const saveBtn = document.querySelector(`[data-team="${tid}"].btn-save`);
+
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "⏳ กำลังบันทึก..."; }
+  setStatus(`กำลังบันทึก ${team.name}...`, "saving");
+
+  try {
+    const sessionRef = doc(db, "exp67Scores", sessionIds[tid]);
+    const teamRef    = doc(db, "exp67TeamScores", tid);
+
+    await runTransaction(db, async tx => {
+      const snap = await tx.get(sessionRef);
+      const prev = snap.exists() ? (snap.data().score || 0) : 0;
+      const delta = score - prev;                      // how much changed
+
+      tx.set(sessionRef, {
+        teamId:    tid,
+        teamName:  team.name,
+        teamColor: team.color,
+        score:     score,
+        status:    "manual",
+        source:    "manual-entry",
+        updatedAt: serverTimestamp(),
+        createdAt: snap.exists() ? snap.data().createdAt : serverTimestamp(),
+      }, { merge: true });
+
+      tx.set(teamRef, {
+        teamId:    tid,
+        teamName:  team.name,
+        teamColor: team.color,
+        totalScore: increment(delta),
+        lastScore:  score,
+        updatedAt:  serverTimestamp(),
+      }, { merge: true });
+    });
+
+    setStatus(`✅ บันทึก ${team.name} สำเร็จ (${score.toLocaleString()} ครั้ง)`, "ok");
+    showToast(`${team.name}: ${score.toLocaleString()} ครั้ง`);
+  } catch (err) {
+    console.error(err);
+    setStatus(`❌ บันทึก ${team.name} ไม่สำเร็จ: ${err.message}`, "error");
+  } finally {
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "💾 บันทึก"; }
+  }
+}
+
+// ── Save all teams ────────────────────────────────────────────────────────────
+async function saveAllTeams() {
+  const btn = document.getElementById("btn-save-all");
+  btn.disabled = true;
+  btn.textContent = "⏳ กำลังบันทึก...";
+  setStatus("กำลังบันทึกทุกทีม...", "saving");
+
+  try {
+    await Promise.all(TEAMS.map(t => saveTeam(t.id)));
+    showToast("✅ บันทึกทุกทีมสำเร็จ!");
+    setStatus("✅ บันทึกทุกทีมสำเร็จ!", "ok");
+  } catch (err) {
+    setStatus("❌ บันทึกบางทีมไม่สำเร็จ", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "💾 บันทึกทุกทีม";
+  }
+}
+
+// ── Live leaderboard from Firestore ─────────────────────────────────────────
+function renderLeaderboard() {
+  const sorted = [...TEAMS]
+    .map(t => ({ ...t, total: liveTotal[t.id] || 0 }))
+    .sort((a, b) => b.total - a.total);
+  const allTotals = sorted.map(t => t.total);
+  const maxVal = Math.max(...allTotals, 0);
+  const minVal = Math.min(...allTotals, 0);
+  const range  = Math.max(1, maxVal - minVal);
+
+  const lb = document.getElementById("leaderboard");
+  if (!lb) return;
+  lb.innerHTML = sorted.map((t, i) => `
+    <div class="lb-row" style="--c:${t.color};--fill:${Math.max(4, (t.total - minVal) / range * 100)}%">
+      <span class="lb-rank">${i === 0 ? "🏆" : i+1}</span>
+      <span class="lb-name">${t.name}</span>
+      <span class="lb-score">${t.total.toLocaleString()}</span>
+    </div>
+  `).join("");
+
+  // also update totals on each card
+  TEAMS.forEach(t => {
+    const el = document.getElementById(`total-${t.id}`);
+    if (el) el.textContent = `รวม: ${(liveTotal[t.id]||0).toLocaleString()} ครั้ง`;
+  });
+}
+
+// ── Subscribe to live team scores ─────────────────────────────────────────────
+function subscribeLeaderboard() {
+  onSnapshot(collection(db, "exp67TeamScores"),
+    snap => {
+      snap.forEach(d => {
+        const data = d.data();
+        const tid = data.teamId || d.id;
+        if (liveTotal.hasOwnProperty(tid)) {
+          liveTotal[tid] = Number(data.totalScore) || 0;
+        }
+      });
+      renderLeaderboard();
+    },
+    err => {
+      setStatus("⚠️ โหลด leaderboard ไม่ได้: " + err.message, "error");
+    }
+  );
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderTeams();
+subscribeLeaderboard();
+setStatus("✅ เชื่อมต่อ Firestore แล้ว — กด + / − แล้วกด บันทึก", "ok");
+</script>
+</body>
+</html>
